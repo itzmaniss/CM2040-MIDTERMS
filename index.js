@@ -5,10 +5,18 @@
 
 // Set up express, bodyparser and EJS
 const express = require('express');
+
+// ===== START: code written by me (Manish) without assistance =====
+const session = require('express-session');
+// ===== END: code written by me =====
+
 const app = express();
 const port = 3000;
-var bodyParser = require("body-parser");
-app.use(bodyParser.urlencoded({ extended: true }));
+
+// ===== START: code written by me (Manish) without assistance =====
+app.use(express.urlencoded({ extended: true }));
+// ===== END: code written by me =====
+
 app.set('view engine', 'ejs'); // set the app to use ejs for rendering
 app.use(express.static(__dirname + '/public')); // set location of static files
 
@@ -25,18 +33,75 @@ global.db = new sqlite3.Database('./database.db',function(err){
     }
 });
 
-// Handle requests to the home page 
-app.get('/', (req, res) => {
-    res.send('Hello World!')
+
+// ===== START: code written by me (Manish) without assistance =====
+
+app.use(session(
+  {
+    secret:process.env.SESSION_SECRET || '375db968a9b928e03557a8dcc0f2a3879c80f2803a1383b862950415c276e5e6',
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      sameSite: 'lax',
+      maxAge: 1000 * 60 * 60
+    }
+  }));
+
+// Make site settings and login state available to every view
+app.use((req, res, next) => {
+    res.locals.isLoggedIn = Boolean(req.session && req.session.organiserId);
+    res.locals.site = { site_name: 'Event Manager', site_description: '' }; // fallback
+
+    global.db.get(
+        "SELECT site_name, site_description FROM site_settings WHERE id = 1",
+        [],
+        function (err, row) {
+            if (err) return next(err);
+            if (row) res.locals.site = row;
+            next();
+        }
+    );
+});// Make site settings and login state available to every view
+app.use((req, res, next) => {
+    res.locals.isLoggedIn = Boolean(req.session && req.session.organiserId);
+    res.locals.site = { site_name: 'Event Manager', site_description: '' }; // fallback
+
+    global.db.get(
+        "SELECT site_name, site_description FROM site_settings WHERE id = 1",
+        [],
+        function (err, row) {
+            if (err) return next(err);
+            if (row) res.locals.site = row;
+            next();
+        }
+    );
 });
 
-// Add all the route handlers in usersRoutes to the app under the path /users
-const usersRoutes = require('./routes/users');
-app.use('/users', usersRoutes);
+const mainRoutes = require('./routes/main');
+const attendeeRoutes = require('./routes/attendee');
+const organiserRoutes = require('./routes/organiser');
+const authRoutes = require('./routes/auth');
+const requireLogin = require('./middleware/require-login');
+
+app.use('/', mainRoutes);
+app.use('/attendee', attendeeRoutes);
+app.use('/organiser', requireLogin, organiserRoutes); // extension--> compulsory login for organisers
+app.use('/', authRoutes);
+app.use((req, res) => {
+    res.status(404).render('error', { status: 404, message: 'Page not found' });
+});
+app.use((err, req, res, next) => {
+    console.error(err);
+    if (res.headersSent) return next(err);
+    res.status(500).render('error', { status: 500, message: 'Something went wrong' });
+});
+
+
+// ===== END: code written by me =====
 
 
 // Make the web application listen for HTTP requests
 app.listen(port, () => {
-    console.log(`Example app listening on port ${port}`)
-})
-
+  console.log(`Example app listening on port ${port}`)
+});
