@@ -1,0 +1,32 @@
+<%#
+  Shared page header: opens the document, shows the site name and nav.
+  Uses res.locals.site and res.locals.isLoggedIn (set in index.js).
+  Optional: title (browser tab text), hideNav (true hides the links).
+  "locals.x" is used so a missing value never crashes the page.
+%><% const siteName = locals.site ? locals.site.site_name : 'Event Manager'; -%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= locals.title ? `${locals.title} | ${siteName}` : siteName %></title>
+    <link rel="stylesheet" href="/main.css">
+</head>
+<body class="flex min-h-screen flex-col bg-white text-neutral-900 antialiased">
+    <header class="border-b border-neutral-200">
+        <div class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-4 px-6 py-5">
+            <a href="/" class="font-semibold tracking-tight"><%= siteName %></a>
+            <% if (!locals.hideNav) { %>
+            <nav class="flex items-center gap-6 text-sm text-neutral-600">
+                <a href="/attendee" class="hover:text-neutral-900 hover:underline">Events</a>
+                <a href="/organiser" class="hover:text-neutral-900 hover:underline">Organiser</a>
+                <% if (locals.isLoggedIn) { %>
+                <form action="/logout" method="post">
+                    <button type="submit" class="cursor-pointer hover:text-neutral-900 hover:underline">Log out</button>
+                </form>
+                <% } %>
+            </nav>
+            <% } %>
+        </div>
+    </header>
+    <main class="mx-auto w-full max-w-3xl flex-1 px-6 py-12">

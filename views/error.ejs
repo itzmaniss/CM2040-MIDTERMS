@@ -1,0 +1,6 @@
+<%# Error page, used for 404 and 500. Needs: status (number), message (text) %>
+<%- include('partials/header', { title: message }) %>
+<p class="text-sm text-neutral-500">Error <%= status %></p>
+<h1 class="mt-2 text-3xl font-semibold tracking-tight"><%= message %></h1>
+<a href="/" class="mt-8 inline-block rounded-md border border-neutral-900 px-4 py-2 text-sm font-medium hover:bg-neutral-900 hover:text-white">Back to home</a>
+<%- include('partials/footer') %>

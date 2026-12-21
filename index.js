@@ -1,6 +1,6 @@
 /**
 * index.js
-* This is your main app entry point
+* This is the main app entry point
 */
 
 // Set up express, bodyparser and EJS
@@ -49,20 +49,6 @@ app.use(session(
   }));
 
 // Make site settings and login state available to every view
-app.use((req, res, next) => {
-    res.locals.isLoggedIn = Boolean(req.session && req.session.organiserId);
-    res.locals.site = { site_name: 'Event Manager', site_description: '' }; // fallback
-
-    global.db.get(
-        "SELECT site_name, site_description FROM site_settings WHERE id = 1",
-        [],
-        function (err, row) {
-            if (err) return next(err);
-            if (row) res.locals.site = row;
-            next();
-        }
-    );
-});// Make site settings and login state available to every view
 app.use((req, res, next) => {
     res.locals.isLoggedIn = Boolean(req.session && req.session.organiserId);
     res.locals.site = { site_name: 'Event Manager', site_description: '' }; // fallback

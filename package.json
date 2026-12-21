@@ -11,7 +11,8 @@
     "clean-db-win": "del database.db",
     "start": "node index.js",
     "build-css": "tailwindcss -i ./src/input.css -o ./public/main.css --minify",
-    "dev-css": "tailwindcss -i ./src/input.css -o ./public/main.css --watch"
+    "dev-css": "tailwindcss -i ./src/input.css -o ./public/main.css --watch",
+    "dev": "node --watch --env-file=.env index.js"
   },
   "author": "Simon Katan",
   "license": "ISC",

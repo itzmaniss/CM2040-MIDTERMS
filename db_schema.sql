@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS events (
     event_date TEXT,
     status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published')),
     created_at TEXT NOT NULL,
-    published_at TEXT NOT NULL,
+    published_at TEXT,
+    modified_at TEXT,
     full_ticket_total INTEGER NOT NULL DEFAULT 0 CHECK (full_ticket_total >= 0),
     full_ticket_price REAL NOT NULL DEFAULT 0 CHECK (full_ticket_price >= 0),
     concession_ticket_total INTEGER NOT NULL DEFAULT 0 CHECK (concession_ticket_total >= 0),
@@ -50,5 +51,8 @@ CREATE TABLE IF NOT EXISTS organisers (
 INSERT INTO organisers ('username', 'password_hash') VALUES ('BIGBAD', '$2b$10$Tmj/Z3/RaIck8ea3WSKvyuk4lITEcGEzxTPWO8z74I/M9oOLjn7Qa');
 
 -- ===== END: code written by me =====
+
+-- Default site settings: the single row (id = 1) that the Site Settings page edits
+INSERT INTO site_settings (id, site_name, site_description) VALUES (1, 'My Event Manager', 'Events for everyone');
 
 COMMIT;
