@@ -1,62 +1,63 @@
-##  Coursework Template ##
-### CM2040 Database Networks and the Web ###
+# Event Manager — CM2040 Database Networks and the Web
 
-#### Installation requirements ####
+A server-rendered Event Manager web application built with Node.js, Express, SQLite3, and EJS. Organisers can manage site settings, create/edit/publish/delete events, and review or cancel attendee bookings; attendees can browse published events and book tickets with atomic seat-availability checks.
 
-* NodeJS 
-    - follow the install instructions at https://nodejs.org/en/
-    - we recommend using the latest LTS version
-* Sqlite3 
-    - follow the instructions at https://www.tutorialspoint.com/sqlite/sqlite_installation.htm 
-    - Note that the latest versions of the Mac OS and Linux come with SQLite pre-installed
+## Setup and Running
 
-#### Using this template ####
+Prerequisites: Node.js (v16+) and SQLite3.
 
-This template sets you off in the right direction for your coursework. To get started:
+```bash
+npm install
+npm run build-db
+npm run start
+```
 
-* Run ```npm install``` from the project directory to install all the node packages.
+On Windows, use `npm run build-db-win` instead of `npm run build-db`.
+To reset the database from scratch, run `npm run clean-db` (or `npm run clean-db-win`) followed by `npm run build-db`.
 
-* Run ```npm run build-db``` to create the database on Mac or Linux 
-or run ```npm run build-db-win``` to create the database on Windows
+Once running, open [http://localhost:3000](http://localhost:3000).
 
-* Run ```npm run start``` to start serving the web app (Access via http://localhost:3000)
+> Note: The compiled stylesheet (`public/main.css`) is pre-built and included in the repository so no CSS build step is required to run the app.
 
-Test the app by browsing to the following routes:
+## Organiser Login Credentials (Extension)
 
-* http://localhost:3000
-* http://localhost:3000/users/list-users
-* http://localhost:3000/users/add-user
+All `/organiser/*` routes are protected by session-based authentication (`middleware/require-login.js`). Attendee routes remain public.
 
-You can also run: 
-```npm run clean-db``` to delete the database on Mac or Linux before rebuilding it for a fresh start
-```npm run clean-db-win``` to delete the database on Windows before rebuilding it for a fresh start
+- **Login URL:** `http://localhost:3000/login` (visiting `/organiser` while logged out redirects here automatically)
+- **Seeded organiser accounts (`db_schema.sql`):**
+  - `admin` / `AdminPass123!`
+  - `sarah` / `SarahPass123!`
+  - `BIGBAD` / *(custom seeded account)*
 
-Please also read the document ```Working with this Template.pdf``` for further guidance.
+Optional environment variable:
+- `SESSION_SECRET` — custom secret for signing Express session cookies (defaults to a built-in development fallback in `index.js` so no `.env` file is required to run).
 
-##### Creating database tables #####
+## Seeded Data
 
-* All database tables should created by modifying the db_schema.sql 
-* This allows us to review and recreate your database simply by running ```npm run build-db```
-* Do NOT create or alter database tables through other means
+Running `npm run build-db` populates `database.db` with:
+- **1** site settings record (`My Event Manager`)
+- **3** organiser accounts (`admin`, `sarah`, `BIGBAD`)
+- **10** sample events (**7** published — including one sold-out workshop and one free community event — and **3** drafts)
+- **8** sample bookings across the published events so ticket availability and the Bookings Dashboard are populated immediately
 
+## Key Features and Design Choices
 
-#### Preparing for submission ####
+- **Main Home (`/`):** Links directly to Organiser Home (`/organiser`) and Attendee Home (`/attendee`).
+- **Organiser Home & Event Lifecycle:** Create drafts, edit details/ticket allocations/prices (updating `modified_at` while keeping `created_at` immutable), publish drafts (requires title and date, stamps `published_at`), and delete events (bookings cascade via `ON DELETE CASCADE`).
+- **Site Settings (`/organiser/settings`):** Edits the single `site_settings` row (`id = 1`) with server-side and client-side validation.
+- **Attendee Pages & Atomic Booking (`/attendee`):** Displays all published events sorted soonest first (`ORDER BY event_date ASC`). Draft events return HTTP 404 if requested directly. Ticket availability is computed dynamically from `bookings`, and booking uses a single atomic `INSERT ... SELECT ... WHERE` SQL statement to prevent overselling under concurrent requests.
+- **Extensions:**
+  1. **Organiser Authentication (`/login`, `/logout`, `requireLogin` middleware):** Uses `express-session` with session regeneration on login (mitigating session fixation) and `bcryptjs` salted password hashes stored in the `organisers` table.
+  2. **Organiser Bookings Dashboard (`/organiser/events/:id/bookings`):** Lists attendee bookings per event with live ticket and revenue totals, plus one-click booking cancellation (`POST /organiser/bookings/:bookingId/cancel`) that immediately frees up the cancelled tickets.
 
-Make a copy of your project folder.
-In your copy, delete the following files and folders:
-* node_modules
-* .git (the hidden folder with your git repository)
-* database.db (your database)
+## Additional Libraries Used
 
-Make sure that your ``package.json`` file includes all of the dependencies for your project. NB. you need to use the ```--save``` tag each time you use npm to install a dependency
+Beyond the course template (`express`, `ejs`, `sqlite3`):
 
-Edit this README.md to explain any specific instructions for setting up or using your application that you want to bring to our attention:
-
-* remove the existing contents that we have provided
-* include any settings that should be adjusted in configuration files
-* include a list of the additional libraries you are using
-* anything else we need to know in order to successfully run your app
-
-
-NB. we will ONLY run ```npm install```, ```npm run build-db```, and ```npm run start``` . We will NOT install additional packages to run your code and will NOT run additional build scripts. Be careful with any additional node dependencies that you use.
-
+| Package | Purpose |
+|---|---|
+| `express-session` | Server-side session management and HTTP-only session cookies for organiser authentication |
+| `bcryptjs` | Pure-JavaScript bcrypt hashing and verification for organiser passwords (avoids native compilation issues across platforms) |
+| `express-validator` | Structured server-side request validation and sanitisation on settings, event, and booking forms |
+| `date-fns` | Parsing, validating, and formatting ISO date strings for display |
+| `tailwindcss` / `@tailwindcss/cli` *(devDependency)* | Utility-first CSS framework used at development time to generate the static `public/main.css` stylesheet |

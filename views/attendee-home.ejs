@@ -1,0 +1,47 @@
+<%# ===== START: code written by me (Manish) without assistance ===== %>
+<%# Attendee Home Page: lists published events ordered soonest first %>
+<%- include('partials/header', { title: 'Attendee Home Page' }) %>
+
+<div class="border-b border-neutral-200 pb-6">
+    <h1 class="text-3xl font-semibold tracking-tight">Attendee Home Page</h1>
+    <p class="mt-2 text-lg font-medium text-neutral-900"><%= site.site_name %></p>
+    <p class="mt-1 text-sm text-neutral-600"><%= site.site_description %></p>
+</div>
+
+<section class="mt-8">
+    <h2 class="text-xl font-semibold tracking-tight">Upcoming Events</h2>
+
+    <% if (events.length === 0) { %>
+        <p class="mt-4 rounded-lg border border-dashed border-neutral-300 p-6 text-sm text-neutral-500">
+            There are no published events available right now. Please check back soon.
+        </p>
+    <% } else { %>
+        <ul class="mt-4 space-y-3">
+            <% events.forEach((event) => { %>
+                <% const totalRemaining = event.full_remaining + event.concession_remaining; %>
+                <li>
+                    <a href="/attendee/events/<%= event.event_id %>" class="group flex flex-wrap items-center justify-between gap-4 rounded-lg border border-neutral-200 p-5 transition hover:border-neutral-900">
+                        <div>
+                            <h3 class="text-lg font-semibold tracking-tight group-hover:underline"><%= event.title %></h3>
+                            <p class="mt-1 text-sm text-neutral-600"><%= formatDate(event.event_date) %></p>
+                        </div>
+                        <div class="text-right">
+                            <% if (totalRemaining > 0) { %>
+                                <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                                    <%= totalRemaining %> tickets left
+                                </span>
+                            <% } else { %>
+                                <span class="rounded-full border border-neutral-200 bg-neutral-100 px-2.5 py-0.5 text-xs font-medium text-neutral-600">
+                                    Sold out
+                                </span>
+                            <% } %>
+                        </div>
+                    </a>
+                </li>
+            <% }) %>
+        </ul>
+    <% } %>
+</section>
+
+<%- include('partials/footer') %>
+<%# ===== END: code written by me ===== %>

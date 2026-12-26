@@ -1,0 +1,45 @@
+<%# ===== START: code written by me (Manish) without assistance ===== %>
+<%# Booking Confirmation Page: summary shown immediately after a successful booking %>
+<%- include('partials/header', { title: 'Booking Confirmed' }) %>
+
+<div class="rounded-lg border border-emerald-200 bg-emerald-50 p-6">
+    <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700">Booking Confirmed</p>
+    <h1 class="mt-1 text-2xl font-semibold tracking-tight text-neutral-900">Thank you, <%= booking.attendee_name %>!</h1>
+    <p class="mt-1 text-sm text-neutral-700">
+        Your booking reference is <span class="font-mono font-semibold">#<%= booking.booking_id %></span>.
+    </p>
+</div>
+
+<section class="mt-8 rounded-lg border border-neutral-200 p-6">
+    <h2 class="text-lg font-semibold tracking-tight"><%= event.title %></h2>
+    <p class="mt-1 text-sm text-neutral-600">Event date: <%= formatDate(event.event_date) %></p>
+
+    <dl class="mt-5 divide-y divide-neutral-200 text-sm">
+        <div class="flex justify-between py-2.5">
+            <dt class="text-neutral-600">Full-price tickets (<%= booking.full_qty %> &times; <%= formatPrice(event.full_ticket_price) %>)</dt>
+            <dd class="font-medium text-neutral-900"><%= formatPrice(booking.full_subtotal) %></dd>
+        </div>
+        <div class="flex justify-between py-2.5">
+            <dt class="text-neutral-600">Concession tickets (<%= booking.concession_qty %> &times; <%= formatPrice(event.concession_ticket_price) %>)</dt>
+            <dd class="font-medium text-neutral-900"><%= formatPrice(booking.concession_subtotal) %></dd>
+        </div>
+        <div class="flex justify-between py-3 text-base font-semibold">
+            <dt class="text-neutral-900">Total</dt>
+            <dd class="text-neutral-900"><%= formatPrice(booking.total_cost) %></dd>
+        </div>
+    </dl>
+
+    <p class="mt-4 text-xs text-neutral-500">Booked on <%= formatDate(booking.booked_at) %></p>
+</section>
+
+<div class="mt-6 flex flex-wrap items-center gap-3">
+    <a href="/attendee" class="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800">
+        Back to Attendee Home
+    </a>
+    <a href="/attendee/events/<%= event.event_id %>" class="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-900 hover:bg-neutral-100">
+        Back to Event
+    </a>
+</div>
+
+<%- include('partials/footer') %>
+<%# ===== END: code written by me ===== %>

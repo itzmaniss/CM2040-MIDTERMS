@@ -1,0 +1,89 @@
+<%# ===== START: code written by me (Manish) without assistance ===== %>
+<%# [EXT] Organiser Bookings Dashboard: view attendee bookings, ticket/revenue totals, and cancel bookings %>
+<%- include('partials/header', { title: `Bookings: ${event.title}` }) %>
+
+<div class="flex flex-wrap items-start justify-between gap-4 border-b border-neutral-200 pb-6">
+    <div>
+        <p class="text-sm font-medium text-neutral-500">Event Bookings</p>
+        <h1 class="mt-1 text-3xl font-semibold tracking-tight"><%= event.title %></h1>
+        <p class="mt-1 text-sm text-neutral-600">Event date: <%= formatDate(event.event_date) %></p>
+    </div>
+    <a href="/organiser" class="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-900 hover:bg-neutral-100">
+        Back to Organiser Home
+    </a>
+</div>
+
+<section class="mt-8 grid gap-4 sm:grid-cols-3">
+    <div class="rounded-lg border border-neutral-200 p-4">
+        <p class="text-xs font-medium uppercase tracking-wide text-neutral-500">Tickets Sold</p>
+        <p class="mt-1 text-2xl font-semibold text-neutral-900"><%= totals.totalTicketsSold %></p>
+        <p class="mt-1 text-xs text-neutral-600">
+            <%= totals.fullSold %> full &middot; <%= totals.concessionSold %> concession
+        </p>
+    </div>
+
+    <div class="rounded-lg border border-neutral-200 p-4">
+        <p class="text-xs font-medium uppercase tracking-wide text-neutral-500">Remaining</p>
+        <p class="mt-1 text-2xl font-semibold text-neutral-900"><%= totals.fullRemaining + totals.concessionRemaining %></p>
+        <p class="mt-1 text-xs text-neutral-600">
+            <%= totals.fullRemaining %> full &middot; <%= totals.concessionRemaining %> concession
+        </p>
+    </div>
+
+    <div class="rounded-lg border border-neutral-200 p-4">
+        <p class="text-xs font-medium uppercase tracking-wide text-neutral-500">Total Revenue</p>
+        <p class="mt-1 text-2xl font-semibold text-neutral-900"><%= formatPrice(totals.totalRevenue) %></p>
+        <p class="mt-1 text-xs text-neutral-600">
+            <%= formatPrice(totals.fullRevenue) %> full &middot; <%= formatPrice(totals.concessionRevenue) %> concession
+        </p>
+    </div>
+</section>
+
+<section class="mt-8">
+    <div class="flex items-center justify-between">
+        <h2 class="text-xl font-semibold tracking-tight">Attendee Bookings</h2>
+        <span class="text-sm text-neutral-500"><%= bookings.length %> booking<%= bookings.length === 1 ? '' : 's' %></span>
+    </div>
+
+    <% if (bookings.length === 0) { %>
+        <p class="mt-4 rounded-lg border border-dashed border-neutral-300 p-6 text-sm text-neutral-500">
+            No bookings have been made for this event yet.
+        </p>
+    <% } else { %>
+        <div class="mt-4 overflow-x-auto rounded-lg border border-neutral-200">
+            <table class="w-full text-left text-sm">
+                <thead class="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
+                    <tr>
+                        <th class="px-4 py-3 font-medium">Ref</th>
+                        <th class="px-4 py-3 font-medium">Attendee</th>
+                        <th class="px-4 py-3 font-medium">Full</th>
+                        <th class="px-4 py-3 font-medium">Concession</th>
+                        <th class="px-4 py-3 font-medium">Booked At</th>
+                        <th class="px-4 py-3 text-right font-medium">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-neutral-200">
+                    <% bookings.forEach((booking) => { %>
+                        <tr>
+                            <td class="px-4 py-3 font-mono text-xs text-neutral-500">#<%= booking.booking_id %></td>
+                            <td class="px-4 py-3 font-medium text-neutral-900"><%= booking.attendee_name %></td>
+                            <td class="px-4 py-3 text-neutral-700"><%= booking.full_qty %></td>
+                            <td class="px-4 py-3 text-neutral-700"><%= booking.concession_qty %></td>
+                            <td class="px-4 py-3 text-neutral-600"><%= formatDate(booking.booked_at) %></td>
+                            <td class="px-4 py-3 text-right">
+                                <form action="/organiser/bookings/<%= booking.booking_id %>/cancel" method="post" class="inline">
+                                    <button type="submit" class="cursor-pointer rounded-md border border-red-300 px-2.5 py-1 text-xs font-medium text-red-700 hover:border-red-600 hover:bg-red-600 hover:text-white">
+                                        Cancel
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+</section>
+
+<%- include('partials/footer') %>
+<%# ===== END: code written by me ===== %>

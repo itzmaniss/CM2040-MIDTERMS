@@ -8,6 +8,7 @@ const express = require('express');
 
 // ===== START: code written by me (Manish) without assistance =====
 const session = require('express-session');
+const { format, parseISO, isValid } = require('date-fns');
 // ===== END: code written by me =====
 
 const app = express();
@@ -48,11 +49,23 @@ app.use(session(
     }
   }));
 
-// Make site settings and login state available to every view
+// Make site settings, login state and formatting helpers available to every view
 app.use((req, res, next) => {
     res.locals.isLoggedIn = Boolean(req.session && req.session.organiserId);
     res.locals.site = { site_name: 'Event Manager', site_description: '' }; // fallback
+    res.locals.formatDate = (isoString) => {
+        if (!isoString) return 'Not set';
+        const parsed = parseISO(isoString);
+        return isValid(parsed) ? format(parsed, 'dd MMM yyyy, HH:mm') : isoString;
+    };
+    res.locals.formatPrice = (amount) => {
+        const num = Number(amount);
+        return Number.isFinite(num) ? `$${num.toFixed(2)}` : '$0.00';
+    };
 
+    // Purpose: load the single site_settings row for shared header/footer branding
+    // Inputs: none (id = 1)
+    // Outputs: { site_name, site_description } stored on res.locals.site
     global.db.get(
         "SELECT site_name, site_description FROM site_settings WHERE id = 1",
         [],

@@ -1,7 +1,7 @@
 {
-  "name": "cm2040_template",
+  "name": "cm2040-event-manager",
   "version": "1.0.0",
-  "description": "My mid-term assignment",
+  "description": "Event Manager web application for CM2040 Database Networks and the Web",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
@@ -14,7 +14,7 @@
     "dev-css": "tailwindcss -i ./src/input.css -o ./public/main.css --watch",
     "dev": "node --watch --env-file=.env index.js"
   },
-  "author": "Simon Katan",
+  "author": "Manish",
   "license": "ISC",
   "dependencies": {
     "bcryptjs": "^3.0.3",

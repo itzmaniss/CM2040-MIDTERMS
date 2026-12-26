@@ -1,0 +1,23 @@
+<%# ===== START: code written by me (Manish) without assistance ===== %>
+<%# Main Home Page: entry point linking to Organiser Home and Attendee Home %>
+<%- include('partials/header', { title: 'Home', hideNav: true }) %>
+
+<section class="py-8">
+    <h1 class="text-3xl font-semibold tracking-tight"><%= site.site_name %></h1>
+    <p class="mt-2 text-neutral-600"><%= site.site_description %></p>
+
+    <div class="mt-10 grid gap-4 sm:grid-cols-2">
+        <a href="/organiser" class="group block rounded-lg border border-neutral-200 p-6 transition hover:border-neutral-900">
+            <h2 class="text-lg font-semibold tracking-tight group-hover:underline">Organiser Home</h2>
+            <p class="mt-1 text-sm text-neutral-600">Create, edit, publish, and manage events and bookings.</p>
+        </a>
+
+        <a href="/attendee" class="group block rounded-lg border border-neutral-200 p-6 transition hover:border-neutral-900">
+            <h2 class="text-lg font-semibold tracking-tight group-hover:underline">Attendee Home</h2>
+            <p class="mt-1 text-sm text-neutral-600">Browse published events and book tickets.</p>
+        </a>
+    </div>
+</section>
+
+<%- include('partials/footer') %>
+<%# ===== END: code written by me ===== %>

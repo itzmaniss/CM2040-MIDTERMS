@@ -1,0 +1,58 @@
+<%# ===== START: code written by me (Manish) without assistance ===== %>
+<%# Site Settings Page: edit the site name and description stored in site_settings %>
+<%- include('partials/header', { title: 'Site Settings Page' }) %>
+
+<div class="border-b border-neutral-200 pb-6">
+    <h1 class="text-3xl font-semibold tracking-tight">Site Settings Page</h1>
+    <p class="mt-2 text-sm text-neutral-600">Update the site name and description displayed across the organiser and attendee pages.</p>
+</div>
+
+<% if (errors && errors.length > 0) { %>
+    <div class="mt-6 rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
+        <p class="font-medium">Please fix the following errors:</p>
+        <ul class="mt-1 list-disc pl-5">
+            <% errors.forEach((err) => { %>
+                <li><%= err %></li>
+            <% }) %>
+        </ul>
+    </div>
+<% } %>
+
+<form action="/organiser/settings" method="post" class="mt-6 space-y-6">
+    <div>
+        <label for="site_name" class="block text-sm font-medium text-neutral-900">Site Name</label>
+        <input
+            type="text"
+            id="site_name"
+            name="site_name"
+            value="<%= settings.site_name %>"
+            required
+            maxlength="100"
+            class="mt-1.5 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
+        >
+    </div>
+
+    <div>
+        <label for="site_description" class="block text-sm font-medium text-neutral-900">Site Description</label>
+        <textarea
+            id="site_description"
+            name="site_description"
+            rows="4"
+            required
+            maxlength="500"
+            class="mt-1.5 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
+        ><%= settings.site_description %></textarea>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3 pt-2">
+        <button type="submit" class="cursor-pointer rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800">
+            Save Settings
+        </button>
+        <a href="/organiser" class="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-900 hover:bg-neutral-100">
+            Back to Organiser Home
+        </a>
+    </div>
+</form>
+
+<%- include('partials/footer') %>
+<%# ===== END: code written by me ===== %>

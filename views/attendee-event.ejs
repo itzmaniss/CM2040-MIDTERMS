@@ -1,0 +1,101 @@
+<%# ===== START: code written by me (Manish) without assistance ===== %>
+<%# Attendee Event Page: displays event details, remaining tickets, and booking form %>
+<%- include('partials/header', { title: event.title }) %>
+<% const isSoldOut = event.full_remaining <= 0 && event.concession_remaining <= 0; %>
+
+<div class="border-b border-neutral-200 pb-6">
+    <h1 class="text-3xl font-semibold tracking-tight">Attendee Event Page</h1>
+    <h2 class="mt-3 text-xl font-semibold text-neutral-900"><%= event.title %></h2>
+    <p class="mt-2 text-sm text-neutral-600">
+        Date: <span class="font-medium text-neutral-900"><%= formatDate(event.event_date) %></span>
+    </p>
+    <% if (event.description) { %>
+        <p class="mt-4 whitespace-pre-line text-sm leading-relaxed text-neutral-700"><%= event.description %></p>
+    <% } %>
+</div>
+
+<% if (error) { %>
+    <div class="mt-6 rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
+        <%= error %>
+    </div>
+<% } %>
+
+<section class="mt-8">
+    <h2 class="text-xl font-semibold tracking-tight">Book Tickets</h2>
+
+    <form action="/attendee/events/<%= event.event_id %>/book" method="post" class="mt-4 space-y-6">
+        <div class="divide-y divide-neutral-200 rounded-lg border border-neutral-200">
+            <div class="flex flex-wrap items-center justify-between gap-4 p-4">
+                <div>
+                    <label for="full_qty" class="block text-sm font-semibold text-neutral-900">Full-Price Ticket</label>
+                    <p class="mt-0.5 text-sm text-neutral-600">
+                        <%= formatPrice(event.full_ticket_price) %> &middot; <%= event.full_remaining %> remaining
+                    </p>
+                </div>
+                <input
+                    type="number"
+                    id="full_qty"
+                    name="full_qty"
+                    value="<%= form.full_qty %>"
+                    min="0"
+                    max="<%= event.full_remaining %>"
+                    step="1"
+                    <%= event.full_remaining <= 0 ? 'readonly' : '' %>
+                    class="w-24 rounded-md border border-neutral-300 px-3 py-1.5 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
+                >
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 p-4">
+                <div>
+                    <label for="concession_qty" class="block text-sm font-semibold text-neutral-900">Concession Ticket</label>
+                    <p class="mt-0.5 text-sm text-neutral-600">
+                        <%= formatPrice(event.concession_ticket_price) %> &middot; <%= event.concession_remaining %> remaining
+                    </p>
+                </div>
+                <input
+                    type="number"
+                    id="concession_qty"
+                    name="concession_qty"
+                    value="<%= form.concession_qty %>"
+                    min="0"
+                    max="<%= event.concession_remaining %>"
+                    step="1"
+                    <%= event.concession_remaining <= 0 ? 'readonly' : '' %>
+                    class="w-24 rounded-md border border-neutral-300 px-3 py-1.5 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
+                >
+            </div>
+        </div>
+
+        <div>
+            <label for="attendee_name" class="block text-sm font-medium text-neutral-900">Your Name</label>
+            <input
+                type="text"
+                id="attendee_name"
+                name="attendee_name"
+                value="<%= form.attendee_name %>"
+                required
+                maxlength="100"
+                placeholder="Enter your full name"
+                class="mt-1.5 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
+            >
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+            <% if (isSoldOut) { %>
+                <button type="button" disabled class="cursor-not-allowed rounded-md bg-neutral-300 px-4 py-2 text-sm font-medium text-neutral-600">
+                    Sold Out
+                </button>
+            <% } else { %>
+                <button type="submit" class="cursor-pointer rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800">
+                    Book Tickets
+                </button>
+            <% } %>
+            <a href="/attendee" class="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-900 hover:bg-neutral-100">
+                Back to Attendee Home
+            </a>
+        </div>
+    </form>
+</section>
+
+<%- include('partials/footer') %>
+<%# ===== END: code written by me ===== %>
